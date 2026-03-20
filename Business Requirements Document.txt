@@ -1,0 +1,277 @@
+I went through your transcript and the uploaded file. 
+Here is a **clear explanation of what the 6-minute video meeting is about.**
+
+---
+
+# What This Meeting Is About
+
+This meeting is discussing the **design of a SPOG dashboard (Single Point of Glass)** for monitoring IT systems and services.
+
+In simple terms:
+
+👉 They want to build **one screen/dashboard where management can quickly see the health of different departments, applications, and incidents.**
+
+The dashboard will show **system availability and incidents using traffic light colors (Green / Amber / Red).**
+
+---
+
+# Main Idea: SPOG (Single Point of Glass)
+
+**SPOG = One unified dashboard** that shows:
+
+* System availability
+* Application health
+* Incidents
+* Department-level status
+* High priority issues
+
+Instead of checking many systems (ServiceNow, monitoring tools, etc.), **everything will be visible in one place.**
+
+---
+
+# Proposed Dashboard Structure
+
+They are designing a **3-level hierarchy view**.
+
+## 1️⃣ Level 1 — Directorate Overview (Front Screen)
+
+The main dashboard will show **different directorates** like:
+
+* Finance
+* Network Ops
+* Other business areas
+
+Each directorate will have a **status indicator:**
+
+🟢 Green → Everything working
+🟡 Amber → Some issue / warning
+🔴 Red → Major issue
+
+Example:
+
+| Directorate | Status |
+| ----------- | ------ |
+| Finance     | 🟡     |
+| Network Ops | 🟢     |
+| Smart       | 🟢     |
+| Highway     | 🔴     |
+
+This gives **quick visibility to leadership.**
+
+---
+
+## 2️⃣ Level 2 — Department Level
+
+If someone clicks **Finance**, they will see:
+
+Finance → departments such as:
+
+* Income Management
+* Accounts Payable
+* Billing
+* Revenue
+
+Each department will also show a **status color.**
+
+Example:
+
+| Department        | Status |
+| ----------------- | ------ |
+| Income Management | 🟡     |
+| Billing           | 🟢     |
+| Revenue           | 🟢     |
+
+---
+
+## 3️⃣ Level 3 — Application Level
+
+Inside a department, they will show the **applications used by that department.**
+
+Example:
+
+Income Management uses:
+
+* MPRS
+* SAP
+* Some other tools
+
+Example:
+
+| Application | Status |
+| ----------- | ------ |
+| MPRS        | 🟡     |
+| SAP         | 🟢     |
+
+---
+
+# Why Something Turns Amber or Red
+
+The dashboard will link the color to **ServiceNow incidents.**
+
+Example explained in meeting:
+
+Income Management → Amber
+because
+
+Application **MPRS** → Amber
+because
+
+There is an **open P2 incident**
+
+Hierarchy:
+
+```
+Directorate
+   ↓
+Department
+   ↓
+Application
+   ↓
+Incident
+```
+
+So you can **trace the root cause quickly.**
+
+---
+
+# Additional Metrics They Want (Future)
+
+They also discussed showing monthly statistics like:
+
+* Total incidents raised
+* Total incidents closed
+* Requests raised
+* Requests closed
+* Changes raised
+* Changes closed
+* Incident priority breakdown:
+
+  * P1
+  * P2
+  * P3
+  * P4
+* Planned outages
+* System uptime %
+* CSAT score
+
+But these **will not be in the first version.**
+
+---
+
+# Phase 1 (POC – Proof of Concept)
+
+For the **first version**, they will build only:
+
+✅ Directorate overview
+✅ Department mapping
+✅ Application mapping
+✅ Incident-based status (Red/Amber/Green)
+
+They will **NOT include yet:**
+
+❌ CSAT
+❌ Planned outages
+❌ Distribution services
+❌ Uptime %
+
+Those will be **future enhancements.**
+
+---
+
+# Where the Data Will Come From
+
+Ideally:
+
+**ServiceNow CMDB**
+
+But there is a problem:
+
+⚠️ CMDB is not complete.
+
+So the plan is:
+
+1. Amit will create a **spreadsheet mapping**:
+
+Directorate → Department → Applications
+
+Example:
+
+```
+Finance
+   ├─ Income Management
+   │     ├─ MPRS
+   │     └─ SAP
+   ├─ Billing
+   └─ Revenue
+```
+
+2. This spreadsheet will be used as **input data** for the dashboard.
+
+3. Incident data will come from **ServiceNow**.
+
+---
+
+# Technology / Implementation
+
+From the conversation:
+
+Pradeep says:
+
+> “So you will give me the data also right? So I can make it like an app itself.”
+
+Meaning:
+
+They are planning to build **an application/dashboard** that displays this hierarchy.
+
+Possibly using:
+
+* PowerApps
+* Web dashboard
+* Monitoring UI
+* Internal portal
+
+---
+
+# UI Design Discussion
+
+They also discussed:
+
+* Color scheme
+* Palette
+* Whether to use **UKPN branding colors**
+
+But this is **not critical right now**.
+
+For POC they will just use:
+
+🟢 Green
+🟡 Amber
+🔴 Red
+
+---
+
+# Final Goal
+
+The final tool will allow management to quickly see:
+
+```
+Company IT Health
+      ↓
+Directorate Health
+      ↓
+Department Health
+      ↓
+Application Health
+      ↓
+Incident Cause
+```
+
+So if a director sees **Finance = Amber**, they can drill down and immediately know **which application and which incident caused it.**
+
+---
+
+# In One Sentence
+
+This meeting is about **designing a SPOG (Single Point of Glass) IT monitoring dashboard that shows directorate → department → application health using ServiceNow incident data.**
+
+---

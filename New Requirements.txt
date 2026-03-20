@@ -1,0 +1,689 @@
+Great — now this is **crystal clear and much more enterprise-level** than a normal dashboard.
+You are essentially building a **mini ServiceNow + AIOps + Business Visibility layer**.
+
+I’ll **synchronize everything**:
+
+* Initial video discussion ✅
+* Your previous architecture ✅
+* New UI screens ✅
+* Drill-down requirement ✅
+* RAG logic table ✅
+* ServiceNow future integration ✅
+
+---
+
+# 🚀 1. FINAL UNDERSTANDING (What You Are Building)
+
+This is a **SPOG (Single Point of Glass) Platform** that provides:
+
+### 🎯 For Business Users
+
+* “Is my business running fine?”
+* “Which area is impacted?”
+* “Why is it impacted?”
+* “Which application / incident is causing it?”
+
+---
+
+# 🧠 2. CORE CONCEPT (VERY IMPORTANT)
+
+You are NOT building:
+
+❌ Just a dashboard
+❌ Just incident viewer
+
+You ARE building:
+
+✅ **Business → Process → Application → Incident mapping engine**
+
+---
+
+# 🏗️ 3. FINAL HIERARCHY (UPDATED)
+
+Based on your new images + discussion:
+
+```
+Directorate
+   ↓
+Business Area / Department
+   ↓
+Business Process   ← (NEW IMPORTANT LEVEL)
+   ↓
+Applications
+   ↓
+Incidents (ServiceNow)
+```
+
+---
+
+# 🖥️ 4. COMPLETE SCREEN FLOW (WITH DRILLDOWN)
+
+---
+
+## 🟢 SCREEN 1 — MAIN SPOG DASHBOARD
+
+(From your 1st image)
+
+### Shows:
+
+* All **Directorates**
+* Color-coded (RAG)
+* **Universal Alerts section (bottom)**
+
+### Data:
+
+```json
+{
+ "directorate": "Finance",
+ "status": "GREEN",
+ "alerts": [...]
+}
+```
+
+---
+
+### 🔥 NEW REQUIREMENT (IMPORTANT)
+
+👉 Alerts are **global**, NOT per directorate
+
+So design:
+
+```
+alerts table = independent
+```
+
+---
+
+## 👉 CLICK → DIRECTORATE
+
+---
+
+## 🟡 SCREEN 2 — DIRECTORATE DRILLDOWN
+
+(From your 2nd image)
+
+### Shows:
+
+### 1. Systems / Process Flow
+
+```
+SAP CRM → SAP ECC → MSBI → Cordys → SAP Mobile
+```
+
+👉 This is actually:
+
+```
+Business Process Flow
+```
+
+---
+
+### 2. Process Availability
+
+```
+99.2%
+```
+
+---
+
+### 3. KPI Indicators
+
+* Above KPI
+* Meets KPI
+* Below KPI
+
+---
+
+### 4. Sections (IMPORTANT)
+
+These are **ServiceNow-driven or manually maintained**:
+
+* Service Desk Stats
+* CSAT
+* Monthly Stats
+* Process Owner
+* Performance Improvements
+* Change Requests
+* Innovations
+* Planned System Changes
+
+---
+
+👉 These are **widgets** (modular design required)
+
+---
+
+## 👉 CLICK → INCIDENTS SECTION
+
+---
+
+## 🔴 SCREEN 3 — INCIDENT DETAILS
+
+(From your 3rd image)
+
+---
+
+### LEFT PANEL
+
+👉 **Impacted Applications**
+
+* SAP ECC
+* SAP CRM
+* Portal
+* etc.
+
+Color-coded:
+
+```
+Green → No impact
+Amber → Medium
+Red → High impact
+```
+
+---
+
+### RIGHT PANEL
+
+👉 Incident Details
+
+* Incident Number
+* Severity (P1/P2)
+* Description
+* Business Process
+* Directorate
+* Application
+* Assigned Group (SNOW group)
+* Work log
+
+---
+
+### 🔥 IMPORTANT ADDITION
+
+You said:
+
+> each incident has a SNOW group
+
+So:
+
+```
+incident.support_group
+```
+
+Must be included in schema.
+
+---
+
+## 🟠 SCREEN 4 — RAG LOGIC TABLE
+
+(Your 4th image)
+
+This defines:
+
+### 🎯 CORE ENGINE
+
+You must implement this as:
+
+👉 **Rule Engine**
+
+---
+
+### Example Rules
+
+| Priority      | Status      | RAG |
+| ------------- | ----------- | --- |
+| P1            | Assigned    | 🔴  |
+| P1            | Resolved    | 🟢  |
+| P2            | In Progress | 🟡  |
+| Awaiting Info | → depends   |     |
+
+---
+
+👉 This is NOT hardcoded
+👉 Must be **configurable table**
+
+---
+
+# 🧱 5. FINAL SYSTEM ARCHITECTURE
+
+---
+
+## 🔹 Backend Architecture
+
+```
+API Layer (FastAPI)
+   ↓
+Business Engine Layer
+   ├── RAG Engine
+   ├── Process Engine
+   ├── Incident Engine
+   ├── Mapping Engine
+   ↓
+Database (PostgreSQL)
+```
+
+---
+
+## 🔹 Key Engines
+
+---
+
+### 1. 🧠 RAG Engine
+
+Input:
+
+```
+incident priority
+incident status
+```
+
+Output:
+
+```
+RED / AMBER / GREEN
+```
+
+---
+
+### 2. 🔗 Mapping Engine
+
+Maps:
+
+```
+Directorate → Process → Application → Incident
+```
+
+---
+
+### 3. 📊 Process Engine
+
+Calculates:
+
+```
+Process Availability
+```
+
+---
+
+### 4. 🚨 Incident Engine
+
+Handles:
+
+```
+Incident ingestion
+Incident grouping
+Impact calculation
+```
+
+---
+
+# 🗄️ 6. FINAL DATABASE DESIGN
+
+---
+
+## Directorate
+
+```
+id
+name
+status
+```
+
+---
+
+## Process
+
+```
+id
+name
+directorate_id
+flow_order
+```
+
+---
+
+## Application
+
+```
+id
+name
+process_id
+```
+
+---
+
+## Incident
+
+```
+id
+incident_number
+priority
+status
+application_id
+support_group
+description
+created_at
+```
+
+---
+
+## Alerts (GLOBAL)
+
+```
+id
+alert_number
+severity
+description
+source
+```
+
+---
+
+## RAG Rules
+
+```
+priority
+status
+rag_status
+impact
+```
+
+---
+
+## Metrics (for screen 2)
+
+```
+process_id
+availability
+csat
+tickets_count
+changes
+```
+
+---
+
+# ⚙️ 7. BACKEND APIs
+
+---
+
+## Dashboard
+
+```
+GET /dashboard
+```
+
+Returns:
+
+* directorates
+* alerts
+
+---
+
+## Directorate Drilldown
+
+```
+GET /directorate/{id}
+```
+
+Returns:
+
+* processes
+* applications
+* metrics
+
+---
+
+## Incident List
+
+```
+GET /incidents?directorate_id=1
+```
+
+---
+
+## Incident Detail
+
+```
+GET /incident/{id}
+```
+
+---
+
+## RAG Rules
+
+```
+GET /rag-rules
+```
+
+---
+
+# 🎨 8. FRONTEND DESIGN (BASED ON YOUR IMAGES)
+
+---
+
+## Layout Strategy
+
+Use:
+
+```
+CSS Grid + Cards
+```
+
+---
+
+## Components
+
+```
+DashboardGrid
+DirectorateCard
+AlertTable
+ProcessFlowBar
+KPIWidget
+IncidentPanel
+ApplicationImpactList
+```
+
+---
+
+## Drilldown Navigation
+
+```
+Dashboard
+ → Directorate
+    → Incident
+```
+
+---
+
+# 🔄 9. DATA FLOW
+
+---
+
+## POC
+
+```
+Manual Data (Excel / JSON)
+        ↓
+Backend APIs
+        ↓
+UI
+```
+
+---
+
+## Future
+
+```
+ServiceNow API
+        ↓
+Ingestion Service
+        ↓
+DB
+        ↓
+RAG Engine
+        ↓
+UI
+```
+
+---
+
+# 🔐 10. SECURITY & ENTERPRISE DESIGN
+
+---
+
+## Phase 1
+
+```
+No auth / basic auth
+```
+
+---
+
+## Phase 2
+
+```
+Azure AD SSO
+```
+
+---
+
+# 🧪 11. DEVELOPMENT PLAN (STEP-BY-STEP)
+
+---
+
+## Phase 1 — UI + Static Data
+
+* Build all screens
+* Use mock JSON
+* Implement drilldown
+
+---
+
+## Phase 2 — Backend APIs
+
+* Create DB
+* Build APIs
+* Connect UI
+
+---
+
+## Phase 3 — RAG Engine
+
+* Implement rule table
+* Dynamic color logic
+
+---
+
+## Phase 4 — Incident Module
+
+* Incident list
+* Incident detail screen
+
+---
+
+## Phase 5 — Metrics Engine
+
+* Availability
+* CSAT
+* KPIs
+
+---
+
+## Phase 6 — ServiceNow Integration
+
+* Pull incidents
+* Map to apps
+
+---
+
+# ⚠️ 12. CRITICAL DESIGN DECISIONS
+
+---
+
+### 1. Everything must be **configurable**
+
+* RAG logic → DB driven
+* Mapping → DB driven
+* KPIs → DB driven
+
+---
+
+### 2. Must support **plug & play**
+
+```
+New client → upload mapping → works
+```
+
+---
+
+### 3. Must support **multi-source data**
+
+* ServiceNow
+* Azure
+* SAP
+* Scripts
+
+---
+
+# 💡 13. REAL USE CASE (FINAL)
+
+---
+
+## Scenario
+
+1. Director opens dashboard
+2. Sees:
+
+```
+Finance → AMBER
+```
+
+3. Clicks Finance
+4. Sees:
+
+```
+Income Management → AMBER
+```
+
+5. Clicks incidents
+
+6. Sees:
+
+```
+P2 incident in SAP ECC
+Support Group: BASIS
+```
+
+7. Takes action
+
+---
+
+# 🧠 14. WHAT MAKES THIS POWERFUL
+
+This system:
+
+✅ Translates **technical issues → business impact**
+✅ Gives **real-time visibility**
+✅ Provides **root cause drilldown**
+✅ Can evolve into **AI Ops platform**
+
+---
+
+# 🚀 FINAL SUMMARY
+
+You are building:
+
+👉 A **multi-layer IT-business observability platform**
+👉 With **real-time + historical insights**
+👉 With **drilldown capability**
+👉 With **configurable RAG logic**
+👉 With **future ServiceNow integration**
+
+---
+
+If you want next step, I can give you:
+
+✅ Exact **DB schema SQL scripts**
+✅ Exact **API code (FastAPI)**
+✅ Exact **React component structure**
+
+That will let you **start coding immediately like a senior engineer**.

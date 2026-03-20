@@ -1,0 +1,764 @@
+Below is a **complete end-to-end development architecture and implementation plan** for the SPOG (Single Point of Glass) dashboard described in your meeting. I’ll design it so:
+
+* **Phase-1 (POC)** → uses **manual data from spreadsheet**
+* **Phase-2** → integrates with **ServiceNow APIs**
+* **Architecture is scalable**
+* **Modern dev stack**
+* **Every component covered (frontend, backend, DB, styling, APIs, data pipeline, deployment)**
+
+This is how **real enterprise dashboards are designed.**
+
+---
+
+# 1️⃣ Overall System Architecture
+
+```
+Users (Managers / Ops)
+        │
+        ▼
+Frontend Dashboard (React / Next.js)
+        │
+        ▼
+Backend API Layer (FastAPI / Node)
+        │
+        ├──────── Incident Data Service
+        │
+        ├──────── Directorate Mapping Service
+        │
+        ├──────── Status Calculation Engine
+        │
+        ▼
+Temporary Database (PostgreSQL)
+        │
+        ▼
+Data Ingestion Layer
+   │
+   ├── Excel Upload (POC)
+   └── ServiceNow API (Future)
+```
+
+Goal of system:
+
+**Directorate → Department → Application → Incident → Status**
+
+---
+
+# 2️⃣ Tech Stack (Recommended)
+
+## Frontend
+
+Framework
+**Next.js (React)**
+
+Why:
+
+* SSR dashboards
+* Fast
+* Enterprise ready
+
+Libraries
+
+| Purpose       | Library              |
+| ------------- | -------------------- |
+| UI Components | TailwindCSS + ShadCN |
+| Charts        | Recharts             |
+| State         | React Query          |
+| Tables        | TanStack Table       |
+| Icons         | Lucide Icons         |
+
+---
+
+## Backend
+
+Recommended:
+
+**Python FastAPI**
+
+Why:
+
+* Easy API creation
+* Great with data pipelines
+* Works well with ServiceNow APIs
+* Async performance
+
+Libraries
+
+| Purpose       | Library              |
+| ------------- | -------------------- |
+| API           | FastAPI              |
+| ORM           | SQLAlchemy           |
+| Validation    | Pydantic             |
+| Scheduler     | Celery / APScheduler |
+| Auth          | JWT                  |
+| Excel Parsing | Pandas               |
+
+---
+
+## Database
+
+Temporary DB:
+
+**PostgreSQL**
+
+Reason:
+
+* Structured relations
+* Analytics ready
+* Enterprise standard
+
+---
+
+## DevOps
+
+| Component        | Tool                 |
+| ---------------- | -------------------- |
+| Containerization | Docker               |
+| Deployment       | AWS / Azure          |
+| CI/CD            | GitHub Actions       |
+| Monitoring       | Prometheus + Grafana |
+
+---
+
+# 3️⃣ Data Model Design
+
+We need hierarchical relationships.
+
+### Directorate Table
+
+```
+directorates
+-------------
+id
+name
+status
+created_at
+```
+
+Example
+
+| id | name        |
+| -- | ----------- |
+| 1  | Finance     |
+| 2  | Network Ops |
+
+---
+
+### Department Table
+
+```
+departments
+-------------
+id
+name
+directorate_id
+status
+```
+
+Example
+
+| id | name              | directorate |
+| -- | ----------------- | ----------- |
+| 1  | Income Management | Finance     |
+| 2  | Billing           | Finance     |
+
+---
+
+### Application Table
+
+```
+applications
+-------------
+id
+name
+department_id
+status
+```
+
+Example
+
+| id | name |
+| -- | ---- |
+| 1  | MPRS |
+| 2  | SAP  |
+
+---
+
+### Incident Table
+
+```
+incidents
+-------------
+id
+incident_id
+application_id
+priority
+status
+description
+created_at
+```
+
+Example
+
+| incident | priority |
+| -------- | -------- |
+| INC123   | P2       |
+
+---
+
+### Status Logic
+
+Application status derived from incident.
+
+```
+P1 → RED
+P2 → AMBER
+P3/P4 → GREEN
+```
+
+Department and directorate status **aggregate from children**.
+
+---
+
+# 4️⃣ POC Data Ingestion
+
+Initially **Excel spreadsheet**.
+
+Example format:
+
+```
+directorate,department,application
+Finance,Income Management,MPRS
+Finance,Billing,SAP
+Network Ops,Smart Network,SCADA
+```
+
+Upload endpoint:
+
+```
+POST /upload-mapping
+```
+
+Backend process:
+
+```
+Excel → Pandas → DB tables
+```
+
+---
+
+# 5️⃣ Backend Services Design
+
+## Mapping Service
+
+Creates hierarchy.
+
+Endpoints
+
+```
+GET /directorates
+GET /directorates/{id}/departments
+GET /departments/{id}/applications
+```
+
+---
+
+## Incident Service
+
+Handles incident ingestion.
+
+Endpoints
+
+```
+GET /incidents
+POST /incidents
+```
+
+Future:
+
+```
+GET /servicenow/incidents
+```
+
+---
+
+## Status Calculation Engine
+
+Every 1 minute:
+
+```
+Fetch incidents
+Calculate status
+Update application status
+Update department status
+Update directorate status
+```
+
+Logic:
+
+```
+if P1 exists → RED
+if P2 exists → AMBER
+else → GREEN
+```
+
+---
+
+# 6️⃣ Frontend UI Architecture
+
+Pages:
+
+```
+/dashboard
+/directorate/[id]
+/department/[id]
+/application/[id]
+```
+
+---
+
+# 7️⃣ Dashboard Layout (from video)
+
+Main Screen
+
+```
++--------------------------------------------------+
+| SPOG Dashboard                                   |
++--------------------------------------------------+
+
+Finance            🟢
+Network Ops        🟡
+Smart              🟢
+Highway            🔴
+```
+
+---
+
+# 8️⃣ Drill Down UI
+
+### Directorate View
+
+Finance
+
+```
+Income Management     🟡
+Billing               🟢
+Revenue               🟢
+```
+
+---
+
+### Department View
+
+Income Management
+
+```
+Applications
+
+MPRS        🟡
+SAP         🟢
+BillingSys  🟢
+```
+
+---
+
+### Application View
+
+```
+MPRS
+
+Open Incidents
+
+INC001   P2   OPEN
+INC002   P3   CLOSED
+```
+
+---
+
+# 9️⃣ CSS Design (mentioned in meeting)
+
+They discussed palette and color scheme.
+
+We implement **traffic colors**.
+
+### Tailwind config
+
+```
+green  = #22c55e
+amber  = #f59e0b
+red    = #ef4444
+```
+
+Component:
+
+```
+StatusBadge
+```
+
+Example
+
+```
+Green → bg-green-500
+Amber → bg-yellow-500
+Red → bg-red-500
+```
+
+---
+
+# 🔟 Component Architecture
+
+React Components
+
+```
+Dashboard
+ ├── DirectorateCard
+ ├── StatusBadge
+ ├── DepartmentTable
+ ├── ApplicationTable
+ └── IncidentList
+```
+
+---
+
+# 1️⃣1️⃣ API Example Flow
+
+User opens dashboard.
+
+```
+Frontend
+   ↓
+GET /directorates
+   ↓
+Backend
+   ↓
+DB query
+   ↓
+Return status
+```
+
+---
+
+# 1️⃣2️⃣ Example JSON Response
+
+```
+[
+ {
+  "name": "Finance",
+  "status": "AMBER"
+ },
+ {
+  "name": "Network Ops",
+  "status": "GREEN"
+ }
+]
+```
+
+---
+
+# 1️⃣3️⃣ Future: ServiceNow Integration
+
+Later data source:
+
+ServiceNow REST API
+
+```
+/api/now/table/incident
+```
+
+Example fetch:
+
+```
+GET incidents
+priority
+status
+application
+```
+
+Integration service:
+
+```
+servicenow_client.py
+```
+
+Scheduler:
+
+```
+Every 2 minutes → pull incidents
+```
+
+---
+
+# 1️⃣4️⃣ Incident Mapping Logic
+
+ServiceNow incident includes:
+
+```
+application_name
+priority
+status
+```
+
+Mapping
+
+```
+incident.application_name
+→ application table
+```
+
+---
+
+# 1️⃣5️⃣ Deployment Architecture
+
+Production architecture:
+
+```
+Users
+  │
+  ▼
+Cloudflare / CDN
+  │
+  ▼
+Next.js Frontend
+  │
+  ▼
+API Gateway
+  │
+  ▼
+FastAPI Backend
+  │
+  ▼
+PostgreSQL
+```
+
+---
+
+# 1️⃣6️⃣ Security
+
+Authentication:
+
+```
+JWT tokens
+```
+
+Roles:
+
+```
+Admin
+Viewer
+```
+
+Admin can
+
+```
+upload mapping
+edit mapping
+```
+
+---
+
+# 1️⃣7️⃣ Logging
+
+Use:
+
+```
+ELK Stack
+```
+
+Logs
+
+```
+API requests
+incident sync
+errors
+```
+
+---
+
+# 1️⃣8️⃣ Dev Environment Setup
+
+Local setup
+
+```
+docker-compose
+```
+
+Services
+
+```
+frontend
+backend
+postgres
+redis
+```
+
+---
+
+# 1️⃣9️⃣ Development Steps
+
+### Step 1
+
+Create repo
+
+```
+spog-dashboard
+```
+
+Structure
+
+```
+frontend
+backend
+infra
+```
+
+---
+
+### Step 2
+
+Setup DB schema
+
+```
+directorates
+departments
+applications
+incidents
+```
+
+---
+
+### Step 3
+
+Build backend APIs
+
+```
+GET /directorates
+GET /departments
+GET /applications
+GET /incidents
+```
+
+---
+
+### Step 4
+
+Implement Excel ingestion
+
+```
+POST /upload-mapping
+```
+
+---
+
+### Step 5
+
+Create status engine
+
+```
+status_calculator.py
+```
+
+---
+
+### Step 6
+
+Build frontend dashboard
+
+Components
+
+```
+Directorate cards
+Drill down pages
+Incident tables
+```
+
+---
+
+### Step 7
+
+Implement color logic
+
+```
+GREEN
+AMBER
+RED
+```
+
+---
+
+### Step 8
+
+Add ServiceNow connector
+
+```
+servicenow_sync.py
+```
+
+---
+
+# 2️⃣0️⃣ Estimated Timeline
+
+| Phase           | Duration |
+| --------------- | -------- |
+| Architecture    | 2 days   |
+| Backend         | 5 days   |
+| Frontend        | 5 days   |
+| Excel ingestion | 1 day    |
+| Testing         | 2 days   |
+
+Total
+
+**~2 weeks**
+
+---
+
+# 2️⃣1️⃣ Example Data Flow
+
+POC
+
+```
+User Excel Upload
+       ↓
+Backend Parser
+       ↓
+Postgres
+       ↓
+Status Engine
+       ↓
+Frontend Dashboard
+```
+
+Future
+
+```
+ServiceNow API
+       ↓
+Sync Job
+       ↓
+DB
+       ↓
+Dashboard
+```
+
+---
+
+# ⭐ Bonus (Important for your AI interest)
+
+Later this system can evolve into:
+
+**AI-Driven AIOps Dashboard**
+
+Features
+
+* Incident prediction
+* Root cause detection
+* Anomaly detection
+* Service health scoring
+
+This can become a **very strong AI portfolio project**.
+
+---
+
+If you want, I can also show you something extremely useful:
+
+**The exact database schema + API contracts + folder structure that senior architects use when building this type of enterprise dashboard.**
+
+That will make development **10× easier.**
