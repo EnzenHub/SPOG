@@ -93,7 +93,7 @@ export function GlobalAlertsPanel({ alerts }: GlobalAlertsPanelProps) {
                 <th className="px-5 pt-4 pb-3 text-left">Number</th>
                 <th className="px-3 pt-4 pb-3 text-left">Severity</th>
                 <th className="px-3 pt-4 pb-3 text-left">Description</th>
-                <th className="px-5 pt-4 pb-3 text-left">Source</th>
+                <th className="px-5 pt-4 pb-3 text-left">Business Process</th>
               </tr>
             </thead>
             <tbody>

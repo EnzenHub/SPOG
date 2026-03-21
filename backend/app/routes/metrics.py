@@ -26,18 +26,63 @@ async def get_overview_metrics():
         {"status": {"$in": active_statuses}}
     ).count()
 
-    # Global CSAT: average of all process metrics CSAT scores
+    # Overall CSAT: average of all process metrics CSAT scores
     from app.models.process_metrics import ProcessMetrics
     all_metrics = await ProcessMetrics.find_all().to_list()
     if all_metrics:
-        global_csat = sum(m.csat_score for m in all_metrics) / len(all_metrics)
+        overall_csat = sum(m.csat_score for m in all_metrics) / len(all_metrics)
     else:
-        global_csat = 98.0
+        overall_csat = 98.0
+
+    # Overall availability trend: average per month across all process metrics
+    # Collect all trend data points, group by month label, average the values
+    month_totals: dict = {}
+    month_counts: dict = {}
+    month_order: list = []
+    for pm in all_metrics:
+        for dp in pm.availability_trend:
+            if dp.month not in month_totals:
+                month_totals[dp.month] = 0.0
+                month_counts[dp.month] = 0
+                month_order.append(dp.month)
+            month_totals[dp.month] += dp.value
+            month_counts[dp.month] += 1
+
+    overall_availability_trend = [
+        {"month": m, "value": round(month_totals[m] / month_counts[m], 2)}
+        for m in month_order
+    ]
+
+    # Most recent report_month across all process metrics (non-empty values only)
+    report_months = [m.report_month for m in all_metrics if m.report_month]
+    latest_report_month = report_months[-1] if report_months else ""
+
+    # Overall service desk stats: SUM totals across all process metrics
+    # (totals make sense — e.g. total calls to helpdesk across all processes)
+    n = len(all_metrics)
+    sd_totals = {
+        "calls_to_helpdesk": sum(m.service_desk_stats.calls_to_helpdesk for m in all_metrics),
+        "users_called_more_than_once": sum(m.service_desk_stats.users_called_more_than_once for m in all_metrics),
+        "resolved_at_first_call": sum(m.service_desk_stats.resolved_at_first_call for m in all_metrics),
+        "passed_to_level_2": sum(m.service_desk_stats.passed_to_level_2 for m in all_metrics),
+        "yet_to_be_resolved": sum(m.service_desk_stats.yet_to_be_resolved for m in all_metrics),
+    }
+    # First-call resolution rate as a percentage (for RAG colouring on the frontend)
+    calls = sd_totals["calls_to_helpdesk"]
+    sd_totals["first_call_resolution_rate"] = (
+        round(sd_totals["resolved_at_first_call"] / calls * 100, 1) if calls > 0 else 0.0
+    )
+    sd_totals["process_count"] = n
 
     return {
         "average_uptime": round(avg_uptime, 2),
         "active_incidents": active_incidents,
-        "global_csat": round(global_csat, 1),
+        "overall_csat": round(overall_csat, 1),
+        # keep legacy key so nothing else breaks
+        "global_csat": round(overall_csat, 1),
+        "overall_availability_trend": overall_availability_trend,
+        "report_month": latest_report_month,
+        "overall_service_desk": sd_totals,
     }
 
 

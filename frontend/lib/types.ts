@@ -141,10 +141,31 @@ export interface ProcessMetricsData {
 }
 
 // ── Metrics ──────────────────────────────────────────────────────────────────
+export interface OverallServiceDeskStats {
+  calls_to_helpdesk: number;
+  users_called_more_than_once: number;
+  resolved_at_first_call: number;
+  passed_to_level_2: number;
+  yet_to_be_resolved: number;
+  /** Percentage of calls resolved at first contact. */
+  first_call_resolution_rate: number;
+  /** Number of ProcessMetrics documents included in the aggregation. */
+  process_count: number;
+}
+
 export interface OverviewMetrics {
   average_uptime: number;
   active_incidents: number;
+  /** Renamed from global_csat — average CSAT across all process metrics. */
+  overall_csat: number;
+  /** Legacy alias kept for backwards compat. */
   global_csat: number;
+  /** Month-by-month average availability across all process metrics. */
+  overall_availability_trend: AvailabilityDataPoint[];
+  /** Most recent report_month string from ProcessMetrics (e.g. "February 2026"). */
+  report_month?: string;
+  /** Aggregated service desk totals across all process metrics. */
+  overall_service_desk?: OverallServiceDeskStats;
 }
 
 export interface DirectorateMetrics {

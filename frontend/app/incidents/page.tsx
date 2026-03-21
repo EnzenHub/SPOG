@@ -4,7 +4,8 @@ import { useState, useEffect, useMemo, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams, useRouter } from "next/navigation";
 import { applicationsApi, incidentsApi } from "@/lib/api";
-import { ArrowLeft, Search, RefreshCw, AlertTriangle, ChevronRight } from "lucide-react";
+import { ArrowLeft, Search, RefreshCw, AlertTriangle, ChevronRight, Flame, Target, PauseCircle } from "lucide-react";
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import type { Application, Incident } from "@/lib/types";
 import { sortApplicationsByRag, sortIncidentsByRagThenPriority } from "@/lib/status-sort";
 
@@ -60,6 +61,13 @@ function IncidentsPageContent() {
   const { data: applications = [], isLoading: appsLoading, refetch } = useQuery({
     queryKey: ["applications", "with-rag"],
     queryFn: applicationsApi.withRagStatus,
+    refetchInterval: 60_000,
+  });
+
+  // All active incidents for dashboard stats
+  const { data: allActiveIncidents = [] } = useQuery({
+    queryKey: ["incidents", "all-active"],
+    queryFn: () => incidentsApi.list({ active_only: true }),
     refetchInterval: 60_000,
   });
 
@@ -127,6 +135,67 @@ function IncidentsPageContent() {
     boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
   };
 
+  // ── Dashboard Stats ────────────────────────────────────────────────────────
+  const criticalCount = useMemo(
+    () => allActiveIncidents.filter((i: Incident) => i.priority === "P1" || i.priority === "P2").length,
+    [allActiveIncidents]
+  );
+
+  // Build an app-id → name lookup from the applications list (avoids showing raw IDs)
+  const appNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const a of applications as Application[]) {
+      map[a.id] = a.name;
+    }
+    return map;
+  }, [applications]);
+
+  const hotspotApp = useMemo(() => {
+    const counts: Record<string, { name: string; count: number }> = {};
+    for (const inc of allActiveIncidents as Incident[]) {
+      const key = inc.application_id;
+      if (!key) continue;
+      // Prefer name from applications list, then from incident field, then truncated ID
+      const resolvedName =
+        appNameMap[key] ??
+        (inc.application_name && inc.application_name.trim() ? inc.application_name : null) ??
+        key.slice(0, 8) + "…";
+      if (!counts[key]) counts[key] = { name: resolvedName, count: 0 };
+      counts[key].count += 1;
+    }
+    const entries = Object.values(counts);
+    if (entries.length === 0) return null;
+    return entries.reduce((best, cur) => (cur.count > best.count ? cur : best));
+  }, [allActiveIncidents, appNameMap]);
+
+  const agedPieData = useMemo(() => {
+    const now = Date.now();
+    const buckets = { fresh: 0, week: 0, month: 0, old: 0 };
+    for (const inc of allActiveIncidents as Incident[]) {
+      const raised = inc.raised_date ? new Date(inc.raised_date).getTime() : 0;
+      if (!raised) continue;
+      const days = (now - raised) / (1000 * 60 * 60 * 24);
+      if (days < 7) buckets.fresh += 1;
+      else if (days < 30) buckets.week += 1;
+      else if (days < 90) buckets.month += 1;
+      else buckets.old += 1;
+    }
+    return [
+      { name: "< 7 days", value: buckets.fresh, color: "#4ade80" },
+      { name: "7–30 days", value: buckets.week, color: "#fbbf24" },
+      { name: "30–90 days", value: buckets.month, color: "#f87171" },
+      { name: "> 90 days", value: buckets.old, color: "#c084fc" },
+    ].filter((d) => d.value > 0);
+  }, [allActiveIncidents]);
+
+  const blockedCount = useMemo(
+    () =>
+      (allActiveIncidents as Incident[]).filter((i) =>
+        ["Awaiting User Feedback", "Awaiting Change", "3rd Party"].includes(i.status)
+      ).length,
+    [allActiveIncidents]
+  );
+
   return (
     <div className="space-y-4 animate-fade-in-up">
       {/* Header */}
@@ -156,6 +225,206 @@ function IncidentsPageContent() {
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
         </button>
+      </div>
+
+      {/* ── Dashboard Stats Row ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+
+        {/* 1 — Critical Priority */}
+        <div
+          className="rounded-2xl p-5 flex flex-col justify-between"
+          style={{
+            minHeight: 180,
+            background: "linear-gradient(135deg, rgba(239,68,68,0.12) 0%, rgba(239,68,68,0.05) 100%)",
+            border: "1px solid rgba(239,68,68,0.25)",
+            boxShadow: "0 4px 24px rgba(239,68,68,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
+            backdropFilter: "blur(20px)",
+          }}
+        >
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.35)" }}
+            >
+              <Flame className="h-4 w-4" style={{ color: "#f87171" }} />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#f87171" }}>Critical Priority</p>
+          </div>
+          <div>
+            <p className="text-5xl font-bold text-white leading-none mt-4">{criticalCount}</p>
+            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.35)" }}>P1 &amp; P2 active incidents</p>
+          </div>
+          {/* P1 vs P2 mini breakdown */}
+          <div className="flex gap-3 mt-3">
+            {(["P1", "P2"] as const).map((p) => {
+              const c = (allActiveIncidents as Incident[]).filter((i) => i.priority === p).length;
+              return (
+                <div key={p} className="flex items-center gap-1.5">
+                  <span
+                    className="text-xs font-bold px-2 py-0.5 rounded-full"
+                    style={{ background: priorityStyle[p].bg, border: `1px solid ${priorityStyle[p].border}`, color: priorityStyle[p].color }}
+                  >
+                    {p}
+                  </span>
+                  <span className="text-sm font-semibold text-white">{c}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2 — Hotspot Application */}
+        <div
+          className="rounded-2xl p-5 flex flex-col justify-between"
+          style={{
+            minHeight: 180,
+            background: "linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(245,158,11,0.05) 100%)",
+            border: "1px solid rgba(245,158,11,0.25)",
+            boxShadow: "0 4px 24px rgba(245,158,11,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
+            backdropFilter: "blur(20px)",
+          }}
+        >
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{ background: "rgba(245,158,11,0.2)", border: "1px solid rgba(245,158,11,0.35)" }}
+            >
+              <Target className="h-4 w-4" style={{ color: "#fbbf24" }} />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#fbbf24" }}>Hotspot Application</p>
+          </div>
+          <div className="mt-4 flex-1 flex flex-col justify-center">
+            <p
+              className="font-bold text-white leading-snug"
+              style={{ fontSize: hotspotApp && hotspotApp.name.length > 20 ? "0.95rem" : "1.25rem", wordBreak: "break-word" }}
+            >
+              {hotspotApp ? hotspotApp.name : "—"}
+            </p>
+            {hotspotApp && (
+              <div className="flex items-center gap-2 mt-2">
+                <span
+                  className="text-xs font-bold px-2.5 py-0.5 rounded-full"
+                  style={{ background: "rgba(239,68,68,0.2)", border: "1px solid rgba(239,68,68,0.35)", color: "#f87171" }}
+                >
+                  {hotspotApp.count} incidents
+                </span>
+              </div>
+            )}
+          </div>
+          <p className="text-xs mt-3" style={{ color: "rgba(255,255,255,0.35)" }}>
+            Most open incidents across all apps
+          </p>
+        </div>
+
+        {/* 3 — Aged Incidents Pie Chart */}
+        <div
+          className="rounded-2xl p-5 flex flex-col"
+          style={{
+            minHeight: 180,
+            background: agedPieData.length > 0
+              ? "linear-gradient(135deg, rgba(251,191,36,0.10) 0%, rgba(251,191,36,0.04) 100%)"
+              : "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+            border: agedPieData.length > 0 ? "1px solid rgba(251,191,36,0.22)" : "1px solid rgba(255,255,255,0.08)",
+            boxShadow: "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)",
+            backdropFilter: "blur(20px)",
+          }}
+        >
+          <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#fbbf24" }}>
+            Incident Age Distribution
+          </p>
+          <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.35)" }}>
+            {allActiveIncidents.length} active — by time open
+          </p>
+          {agedPieData.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center">
+              <p className="text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>No active incidents</p>
+            </div>
+          ) : (
+            <div style={{ flex: 1, minHeight: 120 }}>
+              <ResponsiveContainer width="100%" height={130}>
+                <PieChart>
+                  <Pie
+                    data={agedPieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={32}
+                    outerRadius={52}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {agedPieData.map((entry, idx) => (
+                      <Cell key={idx} fill={entry.color} stroke="transparent" />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      background: "rgba(15,15,30,0.95)",
+                      border: "1px solid rgba(255,255,255,0.12)",
+                      borderRadius: 10,
+                      fontSize: 11,
+                      color: "#fff",
+                    }}
+                    formatter={(value: number, name: string) => [`${value} incidents`, name]}
+                  />
+                  <Legend
+                    iconType="circle"
+                    iconSize={7}
+                    wrapperStyle={{ fontSize: 10, color: "rgba(255,255,255,0.5)", paddingTop: 4 }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        {/* 4 — Blocked Incidents */}
+        <div
+          className="rounded-2xl p-5 flex flex-col justify-between"
+          style={{
+            minHeight: 180,
+            background: blockedCount > 0
+              ? "linear-gradient(135deg, rgba(96,165,250,0.12) 0%, rgba(96,165,250,0.05) 100%)"
+              : "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+            border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.25)" : "1px solid rgba(255,255,255,0.08)",
+            boxShadow: blockedCount > 0
+              ? "0 4px 24px rgba(96,165,250,0.1), inset 0 1px 0 rgba(255,255,255,0.06)"
+              : "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)",
+            backdropFilter: "blur(20px)",
+          }}
+        >
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+              style={{
+                background: blockedCount > 0 ? "rgba(96,165,250,0.2)" : "rgba(255,255,255,0.06)",
+                border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.35)" : "1px solid rgba(255,255,255,0.12)",
+              }}
+            >
+              <PauseCircle className="h-4 w-4" style={{ color: blockedCount > 0 ? "#60a5fa" : "rgba(255,255,255,0.4)" }} />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: blockedCount > 0 ? "#60a5fa" : "rgba(255,255,255,0.4)" }}>
+              Blocked Incidents
+            </p>
+          </div>
+          <div>
+            <p className="text-5xl font-bold text-white leading-none mt-4">{blockedCount}</p>
+            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.35)" }}>Awaiting action / 3rd party</p>
+          </div>
+          {/* Breakdown by blocked type */}
+          <div className="flex flex-col gap-1 mt-3">
+            {(["Awaiting User Feedback", "Awaiting Change", "3rd Party"] as const).map((s) => {
+              const c = (allActiveIncidents as Incident[]).filter((i) => i.status === s).length;
+              if (c === 0) return null;
+              return (
+                <div key={s} className="flex items-center justify-between">
+                  <span className="text-xs truncate" style={{ color: "rgba(255,255,255,0.4)", maxWidth: "75%" }}>{s}</span>
+                  <span className="text-xs font-bold" style={{ color: "#60a5fa" }}>{c}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
       </div>
 
       {/* Split Panel */}

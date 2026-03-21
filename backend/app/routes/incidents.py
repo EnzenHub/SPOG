@@ -59,6 +59,8 @@ async def list_incidents(
     status: Optional[IncidentStatus] = Query(None),
     active_only: bool = Query(False, description="Return only non-resolved incidents"),
 ):
+    from app.models.application import Application
+
     query = {}
 
     if application_id:
@@ -75,7 +77,18 @@ async def list_incidents(
         query["status"] = {"$in": [s.value for s in ACTIVE_STATUSES]}
 
     incidents = await Incident.find(query).sort("-raised_date").to_list()
-    return [_serialize(inc) for inc in incidents]
+
+    # Bulk-fetch application names to avoid N+1 queries
+    app_ids = list({inc.application_id for inc in incidents if inc.application_id})
+    apps = await Application.find({"_id": {"$in": app_ids}}).to_list()
+    app_name_map = {str(a.id): a.name for a in apps}
+
+    result = []
+    for inc in incidents:
+        d = _serialize(inc, full=True)
+        d["application_name"] = app_name_map.get(str(inc.application_id))
+        result.append(d)
+    return result
 
 
 @router.get("/by-directorate/{directorate_id}", response_model=List[dict])
