@@ -19,7 +19,7 @@ export function ProcessAvailabilityChart({
     return (
       <div
         className="flex items-center justify-center h-24 text-sm rounded-xl"
-        style={{ color: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.02)" }}
+        style={{ color: "var(--text-faint)", background: "var(--surface-2)" }}
       >
         No trend data available
       </div>
@@ -41,26 +41,28 @@ export function ProcessAvailabilityChart({
           </defs>
           <XAxis
             dataKey="month"
-            tick={{ fontSize: 9, fill: "rgba(255,255,255,0.3)" }}
+            tick={{ fontSize: 9, fill: "var(--text-faint)" }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             domain={[minVal, maxVal]}
-            tick={{ fontSize: 9, fill: "rgba(255,255,255,0.3)" }}
+            tick={{ fontSize: 9, fill: "var(--text-faint)" }}
             axisLine={false}
             tickLine={false}
             width={32}
           />
           <Tooltip
             contentStyle={{
-              background: "rgba(10,12,28,0.95)",
-              border: "1px solid rgba(124,58,237,0.3)",
+              background: "var(--tooltip-bg)",
+              border: "1px solid var(--tooltip-border)",
               borderRadius: "10px",
               fontSize: 11,
-              color: "#fff",
+              color: "var(--tooltip-text)",
               padding: "6px 10px",
             }}
+            itemStyle={{ color: "var(--tooltip-text)" }}
+            labelStyle={{ color: "var(--tooltip-text)" }}
             formatter={(val: number) => [`${val.toFixed(2)}%`, "Availability"]}
           />
           <ReferenceLine

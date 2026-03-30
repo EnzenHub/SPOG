@@ -103,10 +103,10 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
     <div
       className="rounded-2xl overflow-hidden transition-all duration-300"
       style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+        background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
         backdropFilter: "blur(24px)",
         border: `1px solid ${config.accentBorder}`,
-        boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 30px ${config.accentGlow}, inset 0 1px 0 rgba(255,255,255,0.08)`,
+        boxShadow: `0 8px 32px rgba(0,0,0,0.4), 0 0 30px ${config.accentGlow}, inset 0 1px 0 var(--border-subtle)`,
       }}
     >
       {/* Top accent line */}
@@ -116,7 +116,7 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
       />
 
       {/* Header */}
-      <div className="px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+      <div className="px-5 py-4" style={{ borderBottom: "1px solid var(--border-divider)" }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
@@ -130,14 +130,14 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
           <button
             onClick={() => setShowColumns((v) => !v)}
             className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg transition-all"
-            style={{ color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}
+            style={{ color: "var(--text-muted)", background: "var(--surface-1)", border: "1px solid var(--border-subtle)" }}
             title="View column requirements"
           >
             <Info className="h-3 w-3" />
             {showColumns ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
         </div>
-        <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.4)" }}>{config.description}</p>
+        <p className="text-xs mt-2" style={{ color: "var(--text-muted)" }}>{config.description}</p>
       </div>
 
       <div className="p-5 space-y-4">
@@ -145,10 +145,10 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
         {showColumns && (
           <div
             className="rounded-xl p-4 text-xs space-y-3"
-            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}
+            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid var(--border-divider)" }}
           >
             <div>
-              <p className="font-semibold mb-2 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.5)" }}>
+              <p className="font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
                 Required Columns
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -165,7 +165,7 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
             </div>
             {config.optionalColumns.length > 0 && (
               <div>
-                <p className="font-semibold mb-2 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.5)" }}>
+                <p className="font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
                   Optional Columns
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -173,7 +173,7 @@ function UploadCard({ config }: { config: UploadCardConfig }) {
                     <span
                       key={col}
                       className="px-2 py-0.5 rounded-md"
-                      style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.5)" }}
+                      style={{ background: "var(--surface-1)", border: "1px solid var(--border-strong)", color: "var(--text-secondary)" }}
                     >
                       {col}
                     </span>
@@ -271,13 +271,13 @@ export default function UploadPage() {
         <button
           onClick={() => router.push("/")}
           className="w-9 h-9 rounded-xl flex items-center justify-center transition-all flex-shrink-0"
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}
+          style={{ background: "var(--surface-1)", border: "1px solid var(--border-medium)", color: "var(--text-secondary)" }}
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div>
           <h1 className="text-2xl font-bold text-white tracking-tight">Data Upload</h1>
-          <p className="text-sm mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="text-sm mt-0.5" style={{ color: "var(--text-muted)" }}>
             Upload Excel files to populate the SPOG dashboard
           </p>
         </div>
@@ -323,11 +323,11 @@ export default function UploadPage() {
         style={{
           background: "rgba(255,255,255,0.03)",
           backdropFilter: "blur(20px)",
-          border: "1px solid rgba(255,255,255,0.08)",
+          border: "1px solid var(--border-subtle)",
         }}
       >
         <p className="font-semibold text-white mb-3">Notes</p>
-        <ul className="space-y-1.5" style={{ color: "rgba(255,255,255,0.5)" }}>
+        <ul className="space-y-1.5" style={{ color: "var(--text-secondary)" }}>
           <li className="flex items-start gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-violet-500 flex-shrink-0 mt-1.5" />
             Duplicate records (same ID) are automatically skipped — safe to re-upload.

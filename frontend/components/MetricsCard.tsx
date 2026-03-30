@@ -20,10 +20,7 @@ export function MetricsCard({
   accentColor = "rgba(124,58,237,0.6)",
 }: MetricsCardProps) {
   return (
-    <div
-      className={`glass-card rounded-2xl p-5 relative overflow-hidden group ${className ?? ""}`}
-    >
-      {/* Background glow orb */}
+    <div className={`glass-card rounded-2xl p-5 relative overflow-hidden group ${className ?? ""}`}>
       <div
         className="absolute -top-6 -right-6 w-24 h-24 rounded-full opacity-20 blur-2xl transition-opacity group-hover:opacity-30"
         style={{ background: accentColor }}
@@ -42,7 +39,7 @@ export function MetricsCard({
           )}
         </div>
 
-        <div className="stat-number text-3xl text-white mb-1">{value}</div>
+        <div className="stat-number text-3xl mb-1" style={{ color: "var(--text-primary)" }}>{value}</div>
 
         {trend && (
           <p className={`text-xs mt-1.5 flex items-center gap-1 ${trendColor}`}>
@@ -51,7 +48,6 @@ export function MetricsCard({
         )}
       </div>
 
-      {/* Bottom accent line */}
       <div
         className="absolute bottom-0 left-0 right-0 h-px opacity-40"
         style={{ background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)` }}

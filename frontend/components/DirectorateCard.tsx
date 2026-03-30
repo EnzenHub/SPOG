@@ -13,111 +13,99 @@ interface DirectorateCardProps {
 }
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
-  building: Building2,
-  wallet: Wallet,
-  network: Network,
-  hammer: Hammer,
-  users: Users,
-  briefcase: Briefcase,
-  globe: Globe,
-  shield: Shield,
-  cpu: Cpu,
-  chart: BarChart3,
+  building: Building2, wallet: Wallet, network: Network, hammer: Hammer,
+  users: Users, briefcase: Briefcase, globe: Globe, shield: Shield, cpu: Cpu, chart: BarChart3,
 };
 
-const statusStyles: Record<string, { border: string; glow: string; iconBg: string; iconColor: string; orb: string }> = {
+const statusVars: Record<string, { border: string; glow: string; iconBg: string; iconColor: string; orb: string }> = {
   HEALTHY: {
-    border: "rgba(34,197,94,0.4)",
-    glow: "0 0 24px rgba(34,197,94,0.2), 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)",
-    iconBg: "rgba(34,197,94,0.12)",
-    iconColor: "#4ade80",
-    orb: "rgba(34,197,94,0.15)",
+    border: "var(--status-healthy-border)",
+    glow: "var(--status-healthy-glow)",
+    iconBg: "var(--status-healthy-icon-bg)",
+    iconColor: "var(--rag-green-text)",
+    orb: "var(--status-healthy-orb)",
   },
   WARNING: {
-    border: "rgba(245,158,11,0.4)",
-    glow: "0 0 24px rgba(245,158,11,0.2), 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)",
-    iconBg: "rgba(245,158,11,0.12)",
-    iconColor: "#fbbf24",
-    orb: "rgba(245,158,11,0.15)",
+    border: "var(--status-warning-border)",
+    glow: "var(--status-warning-glow)",
+    iconBg: "var(--status-warning-icon-bg)",
+    iconColor: "var(--rag-amber-text)",
+    orb: "var(--status-warning-orb)",
   },
   CRITICAL: {
-    border: "rgba(239,68,68,0.4)",
-    glow: "0 0 24px rgba(239,68,68,0.2), 0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08)",
-    iconBg: "rgba(239,68,68,0.12)",
-    iconColor: "#f87171",
-    orb: "rgba(239,68,68,0.15)",
+    border: "var(--status-critical-border)",
+    glow: "var(--status-critical-glow)",
+    iconBg: "var(--status-critical-icon-bg)",
+    iconColor: "var(--rag-red-text)",
+    orb: "var(--status-critical-orb)",
   },
 };
 
 export function DirectorateCard({ directorate }: DirectorateCardProps) {
   const Icon = iconMap[directorate.icon] || Building2;
-  const styles = statusStyles[directorate.status] ?? statusStyles.HEALTHY;
+  const sv = statusVars[directorate.status] ?? statusVars.HEALTHY;
 
   return (
     <Link prefetch href={`/directorate/${directorate.id}`} className="block h-full w-full min-w-0">
       <div
         className="relative h-full rounded-2xl overflow-hidden cursor-pointer group transition-all duration-300"
         style={{
-          background: "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)",
+          background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
           backdropFilter: "blur(24px) saturate(180%)",
-          border: `1px solid ${styles.border}`,
-          boxShadow: styles.glow,
+          border: `1px solid ${sv.border}`,
+          boxShadow: sv.glow,
         }}
         onMouseEnter={(e) => {
           (e.currentTarget as HTMLDivElement).style.transform = "translateY(-3px)";
-          (e.currentTarget as HTMLDivElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.04) 100%)";
+          (e.currentTarget as HTMLDivElement).style.background = "linear-gradient(135deg, var(--surface-hover) 0%, var(--surface-hover-2) 100%)";
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLDivElement).style.transform = "translateY(0)";
-          (e.currentTarget as HTMLDivElement).style.background = "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)";
+          (e.currentTarget as HTMLDivElement).style.background = "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)";
         }}
       >
         {/* Background orb */}
         <div
           className="absolute -top-8 -right-8 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-50 transition-opacity"
-          style={{ background: styles.orb }}
+          style={{ background: sv.orb }}
         />
 
         <div className="relative z-10 p-5">
-          {/* Header row */}
           <div className="flex items-start justify-between mb-4">
             <div
               className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: styles.iconBg, border: `1px solid ${styles.border}` }}
+              style={{ background: sv.iconBg, border: `1px solid ${sv.border}` }}
             >
-              <Icon className="h-5 w-5" style={{ color: styles.iconColor }} />
+              <Icon className="h-5 w-5" style={{ color: sv.iconColor }} />
             </div>
             <StatusBadge status={directorate.status} size="sm" />
           </div>
 
-          {/* Name */}
-          <h3 className="font-bold text-sm leading-snug text-white mb-1 pr-2">
+          <h3 className="font-bold text-sm leading-snug mb-1 pr-2" style={{ color: "var(--text-primary)" }}>
             {directorate.name}
           </h3>
           {directorate.contact_center && (
-            <p className="text-xs mb-3" style={{ color: "rgba(255,255,255,0.35)" }}>
+            <p className="text-xs mb-3" style={{ color: "var(--text-muted)" }}>
               {directorate.contact_center}
             </p>
           )}
 
-          {/* Footer */}
           <div
             className="flex items-center gap-1.5 mt-3 pt-3"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
+            style={{ borderTop: "1px solid var(--border-divider)" }}
           >
-            <span className="text-xs font-semibold" style={{ color: styles.iconColor }}>
+            <span className="text-xs font-semibold" style={{ color: sv.iconColor }}>
               {directorate.departments_count}
             </span>
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+            <span className="text-xs" style={{ color: "var(--text-muted)" }}>
               {directorate.departments_count === 1 ? "Department" : "Departments"}
             </span>
           </div>
         </div>
 
-        {/* Bottom accent */}
         <div
           className="absolute bottom-0 left-0 right-0 h-px"
-          style={{ background: `linear-gradient(90deg, transparent, ${styles.border}, transparent)` }}
+          style={{ background: `linear-gradient(90deg, transparent, ${sv.border}, transparent)` }}
         />
       </div>
     </Link>

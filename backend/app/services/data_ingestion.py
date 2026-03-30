@@ -117,6 +117,16 @@ async def ingest_hierarchy_from_excel(file: BinaryIO):
         ci_type = _safe_str(row.get('Configuration Item Type', 'Applications'), 'Applications') \
             if 'Configuration Item Type' in df.columns else 'Applications'
 
+        # Read per-application availability from the mapping sheet (optional column)
+        app_availability = 100.0
+        if 'Availability' in df.columns:
+            try:
+                raw_avail = row.get('Availability')
+                if raw_avail is not None and not (isinstance(raw_avail, float) and pd.isna(raw_avail)):
+                    app_availability = float(raw_avail)
+            except (ValueError, TypeError):
+                pass
+
         existing_app = await Application.find_one(
             Application.name == application_name,
             Application.department_id == department_map[dept_key]
@@ -128,10 +138,11 @@ async def ingest_hierarchy_from_excel(file: BinaryIO):
                 business_process_id=bp_id,
                 flow_order=flow_order,
                 configuration_item_type=ci_type,
+                availability=app_availability,
             )
             await application.insert()
         else:
-            # Update new fields on existing record if they were previously absent
+            # Update fields on existing record
             changed = False
             if bp_id and not existing_app.business_process_id:
                 existing_app.business_process_id = bp_id
@@ -141,6 +152,10 @@ async def ingest_hierarchy_from_excel(file: BinaryIO):
                 changed = True
             if ci_type != "Applications" and existing_app.configuration_item_type == "Applications":
                 existing_app.configuration_item_type = ci_type
+                changed = True
+            # Always update availability if the column is present
+            if 'Availability' in df.columns and abs(existing_app.availability - app_availability) > 0.001:
+                existing_app.availability = app_availability
                 changed = True
             if changed:
                 existing_app.updated_at = datetime.utcnow()
@@ -349,11 +364,33 @@ async def ingest_process_metrics_from_excel(file: BinaryIO):
             continue
 
         availability_trend = []
+        latest_avail = None
         for col, label in zip(avail_months, month_labels):
             if col in df.columns:
                 val = _safe_float(row.get(col), None)
                 if val is not None:
                     availability_trend.append(AvailabilityDataPoint(month=label, value=val))
+                    latest_avail = val  # last non-None value = most recent month
+
+        # Update the BusinessProcess availability_percent and kpi_status from latest trend value
+        if latest_avail is not None:
+            bp_changed = False
+            if abs(bp.availability_percent - latest_avail) > 0.001:
+                bp.availability_percent = latest_avail
+                bp_changed = True
+            # Derive kpi_status from availability
+            if latest_avail >= 99.5:
+                new_kpi = KPIStatus.ABOVE
+            elif latest_avail >= 98.0:
+                new_kpi = KPIStatus.MEETS
+            else:
+                new_kpi = KPIStatus.BELOW
+            if bp.kpi_status != new_kpi:
+                bp.kpi_status = new_kpi
+                bp_changed = True
+            if bp_changed:
+                bp.updated_at = datetime.utcnow()
+                await bp.save()
 
         service_desk = ServiceDeskStats(
             calls_to_helpdesk=_safe_int(row.get('Calls to Helpdesk', 0)),

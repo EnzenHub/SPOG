@@ -45,7 +45,7 @@ function CsatGauge({ score, reportMonth }: { score: number; reportMonth?: string
         </span>
       </div>
       {reportMonth && (
-        <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+        <p className="text-xs" style={{ color: "var(--text-ultra-faint)" }}>
           {reportMonth}
         </p>
       )}
@@ -75,17 +75,17 @@ function ServiceDeskCard({ sd, activeIncidents, criticalCount }: {
   const incColor  = criticalCount > 0 ? "#f87171" : activeIncidents > 0 ? "#fbbf24" : "#4ade80";
 
   const glassStyle = {
-    background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+    background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
     backdropFilter: "blur(24px) saturate(180%)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+    border: "1px solid var(--border-subtle)",
+    boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
   };
 
   function Row({ label, value, color }: { label: string; value: string | number; color?: string }) {
     return (
-      <div className="flex items-center justify-between py-1.5" style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
-        <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{label}</span>
-        <span className="text-xs font-semibold" style={{ color: color ?? "rgba(255,255,255,0.75)" }}>{value}</span>
+      <div className="flex items-center justify-between py-1.5" style={{ borderBottom: "1px solid var(--border-row)" }}>
+        <span className="text-xs" style={{ color: "var(--text-muted)" }}>{label}</span>
+        <span className="text-xs font-semibold" style={{ color: color ?? "var(--text-secondary)" }}>{value}</span>
       </div>
     );
   }
@@ -93,13 +93,13 @@ function ServiceDeskCard({ sd, activeIncidents, criticalCount }: {
   return (
     <div className="rounded-2xl flex flex-col overflow-hidden" style={glassStyle}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+      <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid var(--border-divider)" }}>
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(124,58,237,0.15)", border: "1px solid rgba(124,58,237,0.3)" }}>
             <Phone className="h-3.5 w-3.5" style={{ color: "#a78bfa" }} />
           </div>
-          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.5)" }}>
+          <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
             Overall Service Desk Stats
           </span>
         </div>
@@ -121,10 +121,10 @@ function ServiceDeskCard({ sd, activeIncidents, criticalCount }: {
         </div>
 
         {/* Active incidents mini-badge */}
-        <div className="flex items-center justify-between mt-3 pt-2.5" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="flex items-center justify-between mt-3 pt-2.5" style={{ borderTop: "1px solid var(--border-row)" }}>
           <div className="flex items-center gap-1.5">
             <AlertCircle className="h-3.5 w-3.5" style={{ color: incColor }} />
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>Active Incidents</span>
+            <span className="text-xs" style={{ color: "var(--text-muted)" }}>Active Incidents</span>
           </div>
           <span className="text-sm font-bold" style={{ color: incColor }}>
             {activeIncidents}
@@ -146,7 +146,7 @@ function OverallAvailabilityTrend({ data }: { data: AvailabilityDataPoint[] }) {
     return (
       <div
         className="flex items-center justify-center h-28 text-sm rounded-xl"
-        style={{ color: "rgba(255,255,255,0.3)", background: "rgba(255,255,255,0.02)" }}
+        style={{ color: "var(--text-faint)", background: "var(--surface-2)" }}
       >
         No availability trend data — upload process metrics to populate this chart.
       </div>
@@ -169,13 +169,13 @@ function OverallAvailabilityTrend({ data }: { data: AvailabilityDataPoint[] }) {
         </defs>
         <XAxis
           dataKey="month"
-          tick={{ fontSize: 9, fill: "rgba(255,255,255,0.3)" }}
+          tick={{ fontSize: 9, fill: "var(--text-faint)" }}
           axisLine={false}
           tickLine={false}
         />
         <YAxis
           domain={[minVal, maxVal]}
-          tick={{ fontSize: 9, fill: "rgba(255,255,255,0.3)" }}
+          tick={{ fontSize: 9, fill: "var(--text-faint)" }}
           axisLine={false}
           tickLine={false}
           width={34}
@@ -183,13 +183,15 @@ function OverallAvailabilityTrend({ data }: { data: AvailabilityDataPoint[] }) {
         />
         <Tooltip
           contentStyle={{
-            background: "rgba(10,12,28,0.95)",
-            border: "1px solid rgba(124,58,237,0.3)",
+            background: "var(--tooltip-bg)",
+            border: "1px solid var(--tooltip-border)",
             borderRadius: "10px",
             fontSize: 11,
-            color: "#fff",
+            color: "var(--tooltip-text)",
             padding: "6px 10px",
           }}
+          itemStyle={{ color: "var(--tooltip-text)" }}
+          labelStyle={{ color: "var(--tooltip-text)" }}
           formatter={(val: number) => [`${val.toFixed(2)}%`, "Avg Availability"]}
         />
         <ReferenceLine
@@ -255,7 +257,7 @@ export default function Home() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="flex items-center gap-3" style={{ color: "rgba(255,255,255,0.4)" }}>
+        <div className="flex items-center gap-3" style={{ color: "var(--text-muted)" }}>
           <RefreshCw className="h-5 w-5 animate-spin" style={{ color: "#a78bfa" }} />
           <span className="text-sm">Loading dashboard...</span>
         </div>
@@ -274,7 +276,7 @@ export default function Home() {
           <h1 className="text-2xl font-bold text-white tracking-tight">
             Directorate Health Overview
           </h1>
-          <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
             Real-time status across all business directorates
           </p>
         </div>
@@ -282,9 +284,9 @@ export default function Home() {
           onClick={() => refetch()}
           className="flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl transition-all"
           style={{
-            background: "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "rgba(255,255,255,0.5)",
+            background: "var(--surface-1)",
+            border: "1px solid var(--border-medium)",
+            color: "var(--text-secondary)",
           }}
         >
           <RefreshCw className="h-3.5 w-3.5" />
@@ -325,16 +327,16 @@ export default function Home() {
         <div
           className="rounded-2xl flex flex-col overflow-hidden"
           style={{
-            background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+            background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
             backdropFilter: "blur(24px) saturate(180%)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+            border: "1px solid var(--border-subtle)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
           }}
         >
           {/* Card header */}
           <div
             className="flex items-center gap-2 px-4 py-3"
-            style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}
+            style={{ borderBottom: "1px solid var(--border-divider)" }}
           >
             <div
               className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -342,7 +344,7 @@ export default function Home() {
             >
               <BarChart2 className="h-3.5 w-3.5" style={{ color: "#a78bfa" }} />
             </div>
-            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-secondary)" }}>
               Overall CSAT Score
             </span>
           </div>
@@ -356,8 +358,8 @@ export default function Home() {
       <div>
         <div className="flex items-center gap-3 mb-4">
           <span className="section-header">Overall Availability Trend</span>
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-          <span className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
+          <div className="flex-1 h-px" style={{ background: "var(--border-row)" }} />
+          <span className="text-xs" style={{ color: "var(--text-faint)" }}>
             Avg across all systems
           </span>
         </div>
@@ -365,10 +367,10 @@ export default function Home() {
         <div
           className="rounded-2xl p-5"
           style={{
-            background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+            background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
             backdropFilter: "blur(24px)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+            border: "1px solid var(--border-subtle)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
           }}
         >
           <OverallAvailabilityTrend data={trendData} />
@@ -379,8 +381,8 @@ export default function Home() {
       <div>
         <div className="flex items-center gap-3 mb-4">
           <span className="section-header">Directorates</span>
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
-          <span className="text-xs" style={{ color: "rgba(255,255,255,0.3)" }}>
+          <div className="flex-1 h-px" style={{ background: "var(--border-row)" }} />
+          <span className="text-xs" style={{ color: "var(--text-faint)" }}>
             {orderedDirectorates.length} total
           </span>
         </div>
@@ -397,16 +399,16 @@ export default function Home() {
             onClick={() => setAddModalOpen(true)}
             className="rounded-2xl flex items-center justify-center min-h-[140px] transition-all group cursor-pointer"
             style={{
-              background: "rgba(255,255,255,0.02)",
-              border: "1px dashed rgba(255,255,255,0.12)",
+              background: "var(--surface-2)",
+              border: "1px dashed var(--border-strong)",
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLButtonElement).style.background = "rgba(124,58,237,0.08)";
               (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(124,58,237,0.4)";
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.02)";
-              (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(255,255,255,0.12)";
+              (e.currentTarget as HTMLButtonElement).style.background = "var(--surface-2)";
+              (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-strong)";
             }}
           >
             <div className="text-center">
@@ -416,7 +418,7 @@ export default function Home() {
               >
                 <Plus className="h-5 w-5" style={{ color: "rgba(167,139,250,0.7)" }} />
               </div>
-              <p className="text-xs font-medium" style={{ color: "rgba(255,255,255,0.35)" }}>
+              <p className="text-xs font-medium" style={{ color: "var(--text-ultra-faint)" }}>
                 Add Directorate
               </p>
             </div>
@@ -428,7 +430,7 @@ export default function Home() {
       <div>
         <div className="flex items-center gap-3 mb-4">
           <span className="section-header">System Alerts</span>
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
+          <div className="flex-1 h-px" style={{ background: "var(--border-row)" }} />
         </div>
         <GlobalAlertsPanel alerts={alerts} />
       </div>
@@ -440,13 +442,13 @@ export default function Home() {
             <Flame className="h-4 w-4" style={{ color: "#f87171" }} />
             <span className="section-header">P1 Incidents — Global</span>
           </div>
-          <div className="flex-1 h-px" style={{ background: "rgba(255,255,255,0.06)" }} />
+          <div className="flex-1 h-px" style={{ background: "var(--border-row)" }} />
           <span
             className="text-xs font-semibold px-2.5 py-0.5 rounded-full"
             style={{
-              background: p1Incidents.length > 0 ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.05)",
-              border: p1Incidents.length > 0 ? "1px solid rgba(239,68,68,0.35)" : "1px solid rgba(255,255,255,0.1)",
-              color: p1Incidents.length > 0 ? "#f87171" : "rgba(255,255,255,0.35)",
+              background: p1Incidents.length > 0 ? "rgba(239,68,68,0.15)" : "var(--surface-1)",
+              border: p1Incidents.length > 0 ? "1px solid rgba(239,68,68,0.35)" : "1px solid var(--border-medium)",
+              color: p1Incidents.length > 0 ? "#f87171" : "var(--text-ultra-faint)",
             }}
           >
             {p1Incidents.length} active
@@ -456,16 +458,16 @@ export default function Home() {
         <div
           className="rounded-2xl overflow-hidden"
           style={{
-            background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+            background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
             backdropFilter: "blur(24px)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+            border: "1px solid var(--border-subtle)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
           }}
         >
           {p1Incidents.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <div className="flex flex-col items-center justify-center py-10" style={{ color: "var(--text-faint)" }}>
               <CheckCircle2 className="h-8 w-8 mb-2 opacity-40" style={{ color: "#4ade80" }} />
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.35)" }}>No active P1 incidents — all clear</p>
+              <p className="text-sm" style={{ color: "var(--text-ultra-faint)" }}>No active P1 incidents — all clear</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -525,7 +527,7 @@ export default function Home() {
                       "Awaiting Change": "#60a5fa",
                       "3rd Party": "#c084fc",
                       Resolved: "#4ade80",
-                      Closed: "rgba(255,255,255,0.35)",
+                      Closed: "var(--text-ultra-faint)",
                     };
 
                     return (
@@ -544,23 +546,23 @@ export default function Home() {
 
                         {/* Status */}
                         <td className="px-3 py-3">
-                          <span className="text-xs font-medium" style={{ color: statusColors[inc.status] ?? "rgba(255,255,255,0.5)" }}>
+                          <span className="text-xs font-medium" style={{ color: statusColors[inc.status] ?? "var(--text-secondary)" }}>
                             {inc.status}
                           </span>
                         </td>
 
                         {/* Raised On */}
-                        <td className="px-3 py-3 text-xs whitespace-nowrap" style={{ color: "rgba(255,255,255,0.5)" }}>
+                        <td className="px-3 py-3 text-xs whitespace-nowrap" style={{ color: "var(--text-secondary)" }}>
                           {fmtDate(inc.raised_date)}
                         </td>
 
                         {/* Time Elapsed */}
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-1.5">
-                            <Clock className="h-3 w-3 flex-shrink-0" style={{ color: isBreach && !isResolved ? "#f87171" : "rgba(255,255,255,0.3)" }} />
+                            <Clock className="h-3 w-3 flex-shrink-0" style={{ color: isBreach && !isResolved ? "#f87171" : "var(--text-faint)" }} />
                             <span
                               className="text-xs font-semibold"
-                              style={{ color: isBreach && !isResolved ? "#f87171" : "rgba(255,255,255,0.6)" }}
+                              style={{ color: isBreach && !isResolved ? "#f87171" : "var(--text-secondary)" }}
                             >
                               {fmtElapsed}
                             </span>
@@ -586,44 +588,44 @@ export default function Home() {
                                 boxShadow: "0 0 8px rgba(239,68,68,0.25)",
                               }}
                             >
-                              YES — Breached
+                              Breached
                             </span>
                           ) : (
                             <span
                               className="text-xs font-bold px-2.5 py-0.5 rounded-full"
                               style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.3)", color: "#4ade80" }}
                             >
-                              Within SLA
+                              Not Yet
                             </span>
                           )}
                         </td>
 
                         {/* Assigned Team */}
-                        <td className="px-3 py-3 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
+                        <td className="px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }}>
                           {inc.support_group ?? "—"}
                         </td>
 
                         {/* Application */}
-                        <td className="px-3 py-3 text-xs font-medium" style={{ color: "rgba(255,255,255,0.75)" }}>
+                        <td className="px-3 py-3 text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
                           {inc.application_name ?? "—"}
                         </td>
 
                         {/* Business Process */}
-                        <td className="px-3 py-3 text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+                        <td className="px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }}>
                           {inc.impacted_business_processes && inc.impacted_business_processes.length > 0
                             ? inc.impacted_business_processes.join(", ")
                             : "—"}
                         </td>
 
                         {/* Directorate */}
-                        <td className="px-3 py-3 text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>
+                        <td className="px-3 py-3 text-xs" style={{ color: "var(--text-secondary)" }}>
                           {inc.impacted_directorates && inc.impacted_directorates.length > 0
                             ? inc.impacted_directorates.join(", ")
                             : "—"}
                         </td>
 
                         {/* Description */}
-                        <td className="px-5 py-3 text-xs max-w-[220px] truncate" style={{ color: "rgba(255,255,255,0.45)" }}>
+                        <td className="px-5 py-3 text-xs max-w-[220px] truncate" style={{ color: "var(--text-muted)" }}>
                           {inc.description}
                         </td>
                       </tr>

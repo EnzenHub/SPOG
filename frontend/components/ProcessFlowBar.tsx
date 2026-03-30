@@ -37,7 +37,7 @@ const kpiStyles: Record<KPIStatus, { bg: string; border: string; text: string; b
 export function ProcessFlowBar({ processes }: ProcessFlowBarProps) {
   if (!processes || processes.length === 0) {
     return (
-      <div className="text-sm italic py-4" style={{ color: "rgba(255,255,255,0.3)" }}>
+      <div className="text-sm italic py-4" style={{ color: "var(--text-faint)" }}>
         No business processes configured for this directorate.
       </div>
     );
@@ -60,10 +60,10 @@ export function ProcessFlowBar({ processes }: ProcessFlowBarProps) {
                   background: s.bg,
                   border: `1px solid ${s.border}`,
                   backdropFilter: "blur(12px)",
-                  boxShadow: `0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)`,
+                  boxShadow: `0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 var(--border-row)`,
                 }}
               >
-                <span className="text-xs font-semibold text-white text-center leading-tight mb-2">
+                <span className="text-xs font-semibold text-center leading-tight mb-2" style={{ color: "var(--text-primary)" }}>
                   {bp.name}
                 </span>
                 <span className="stat-number text-lg font-bold" style={{ color: s.text }}>
@@ -78,7 +78,7 @@ export function ProcessFlowBar({ processes }: ProcessFlowBarProps) {
               </div>
 
               {idx < sorted.length - 1 && (
-                <ArrowRight className="h-4 w-4 mx-1.5 flex-shrink-0" style={{ color: "rgba(255,255,255,0.2)" }} />
+                <ArrowRight className="h-4 w-4 mx-1.5 flex-shrink-0" style={{ color: "var(--text-faint)" }} />
               )}
             </div>
           );
@@ -93,7 +93,7 @@ export function ProcessFlowBar({ processes }: ProcessFlowBarProps) {
               className="w-2.5 h-2.5 rounded-sm"
               style={{ background: kpiStyles[kpi].badgeBg, border: `1px solid ${kpiStyles[kpi].badgeBorder}` }}
             />
-            <span className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>{kpi}</span>
+            <span className="text-xs" style={{ color: "var(--text-muted)" }}>{kpi}</span>
           </div>
         ))}
       </div>

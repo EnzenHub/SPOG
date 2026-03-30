@@ -37,13 +37,13 @@ export function SeverityChart({ data }: SeverityChartProps) {
     <div
       className="rounded-2xl overflow-hidden"
       style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+        background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
         backdropFilter: "blur(24px)",
-        border: "1px solid rgba(255,255,255,0.08)",
-        boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+        border: "1px solid var(--border-subtle)",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
       }}
     >
-      <div className="px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+      <div className="px-5 py-4" style={{ borderBottom: "1px solid var(--border-divider)" }}>
         <h3 className="text-sm font-semibold text-white">Severity Distribution</h3>
       </div>
       <div className="p-4">
@@ -80,22 +80,22 @@ export function SeverityChart({ data }: SeverityChartProps) {
             </Pie>
             <Tooltip
               contentStyle={{
-                background: "rgba(10,12,28,0.95)",
-                border: "1px solid rgba(124,58,237,0.3)",
+                background: "var(--tooltip-bg)",
+                border: "1px solid var(--tooltip-border)",
                 borderRadius: "12px",
                 boxShadow: "0 8px 32px rgba(0,0,0,0.5)",
                 fontSize: 12,
-                color: "#fff",
+                color: "var(--tooltip-text)",
                 padding: "8px 12px",
               }}
               formatter={(value: number, name: string) => [
                 <span key="val" style={{ color: COLORS[name as keyof typeof COLORS], fontWeight: 700 }}>{value}</span>,
-                <span key="name" style={{ color: "rgba(255,255,255,0.6)" }}>{name}</span>,
+                <span key="name" style={{ color: "var(--text-secondary)" }}>{name}</span>,
               ]}
             />
             <Legend
               formatter={(value) => (
-                <span style={{ color: "rgba(255,255,255,0.55)", fontSize: 11 }}>{value}</span>
+                <span style={{ color: "var(--text-secondary)", fontSize: 11 }}>{value}</span>
               )}
             />
           </PieChart>

@@ -32,7 +32,7 @@ const priorityStyle: Record<string, { bg: string; border: string; color: string 
   P1: { bg: "rgba(239,68,68,0.15)", border: "rgba(239,68,68,0.4)", color: "#f87171" },
   P2: { bg: "rgba(245,158,11,0.15)", border: "rgba(245,158,11,0.4)", color: "#fbbf24" },
   P3: { bg: "rgba(59,130,246,0.15)", border: "rgba(59,130,246,0.4)", color: "#60a5fa" },
-  P4: { bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)" },
+  P4: { bg: "var(--border-row)", border: "var(--border-strong)", color: "var(--text-secondary)" },
 };
 
 const statusColor: Record<string, string> = {
@@ -44,7 +44,7 @@ const statusColor: Record<string, string> = {
   "Awaiting Change": "#60a5fa",
   "3rd Party": "#c084fc",
   Resolved: "#4ade80",
-  Closed: "rgba(255,255,255,0.35)",
+  Closed: "var(--text-ultra-faint)",
 };
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
@@ -129,10 +129,10 @@ function IncidentsPageContent() {
       : "—";
 
   const glassPanel = {
-    background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+    background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
     backdropFilter: "blur(24px)",
-    border: "1px solid rgba(255,255,255,0.08)",
-    boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+    border: "1px solid var(--border-subtle)",
+    boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
   };
 
   // ── Dashboard Stats ────────────────────────────────────────────────────────
@@ -207,20 +207,20 @@ function IncidentsPageContent() {
               : router.push("/")
           }
           className="w-9 h-9 rounded-xl flex items-center justify-center transition-all flex-shrink-0"
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}
+          style={{ background: "var(--surface-1)", border: "1px solid var(--border-medium)", color: "var(--text-secondary)" }}
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-white tracking-tight">Incident Details</h1>
-          <p className="text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
             Impacted Applications &amp; Active Incidents
           </p>
         </div>
         <button
           onClick={() => refetch()}
           className="flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl transition-all"
-          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.5)" }}
+          style={{ background: "var(--surface-1)", border: "1px solid var(--border-medium)", color: "var(--text-secondary)" }}
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -237,7 +237,7 @@ function IncidentsPageContent() {
             minHeight: 180,
             background: "linear-gradient(135deg, rgba(239,68,68,0.12) 0%, rgba(239,68,68,0.05) 100%)",
             border: "1px solid rgba(239,68,68,0.25)",
-            boxShadow: "0 4px 24px rgba(239,68,68,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
+            boxShadow: "0 4px 24px rgba(239,68,68,0.1), inset 0 1px 0 var(--border-row)",
             backdropFilter: "blur(20px)",
           }}
         >
@@ -252,7 +252,7 @@ function IncidentsPageContent() {
           </div>
           <div>
             <p className="text-5xl font-bold text-white leading-none mt-4">{criticalCount}</p>
-            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.35)" }}>P1 &amp; P2 active incidents</p>
+            <p className="text-xs mt-2" style={{ color: "var(--text-ultra-faint)" }}>P1 &amp; P2 active incidents</p>
           </div>
           {/* P1 vs P2 mini breakdown */}
           <div className="flex gap-3 mt-3">
@@ -280,7 +280,7 @@ function IncidentsPageContent() {
             minHeight: 180,
             background: "linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(245,158,11,0.05) 100%)",
             border: "1px solid rgba(245,158,11,0.25)",
-            boxShadow: "0 4px 24px rgba(245,158,11,0.1), inset 0 1px 0 rgba(255,255,255,0.06)",
+            boxShadow: "0 4px 24px rgba(245,158,11,0.1), inset 0 1px 0 var(--border-row)",
             backdropFilter: "blur(20px)",
           }}
         >
@@ -311,7 +311,7 @@ function IncidentsPageContent() {
               </div>
             )}
           </div>
-          <p className="text-xs mt-3" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <p className="text-xs mt-3" style={{ color: "var(--text-ultra-faint)" }}>
             Most open incidents across all apps
           </p>
         </div>
@@ -323,21 +323,21 @@ function IncidentsPageContent() {
             minHeight: 180,
             background: agedPieData.length > 0
               ? "linear-gradient(135deg, rgba(251,191,36,0.10) 0%, rgba(251,191,36,0.04) 100%)"
-              : "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
-            border: agedPieData.length > 0 ? "1px solid rgba(251,191,36,0.22)" : "1px solid rgba(255,255,255,0.08)",
-            boxShadow: "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)",
+              : "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
+            border: agedPieData.length > 0 ? "1px solid rgba(251,191,36,0.22)" : "1px solid var(--border-subtle)",
+            boxShadow: "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 var(--border-row)",
             backdropFilter: "blur(20px)",
           }}
         >
           <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#fbbf24" }}>
             Incident Age Distribution
           </p>
-          <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <p className="text-xs mb-2" style={{ color: "var(--text-ultra-faint)" }}>
             {allActiveIncidents.length} active — by time open
           </p>
           {agedPieData.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>No active incidents</p>
+              <p className="text-sm" style={{ color: "var(--text-faint)" }}>No active incidents</p>
             </div>
           ) : (
             <div style={{ flex: 1, minHeight: 120 }}>
@@ -358,18 +358,21 @@ function IncidentsPageContent() {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      background: "rgba(15,15,30,0.95)",
-                      border: "1px solid rgba(255,255,255,0.12)",
+                      background: "var(--tooltip-bg)",
+                      border: "1px solid var(--tooltip-border)",
                       borderRadius: 10,
                       fontSize: 11,
-                      color: "#fff",
+                      color: "var(--tooltip-text)",
+                      padding: "8px 12px",
                     }}
-                    formatter={(value: number, name: string) => [`${value} incidents`, name]}
+                    itemStyle={{ color: "var(--tooltip-text)" }}
+                    labelStyle={{ color: "var(--tooltip-text)", fontWeight: 600 }}
+                    formatter={(value: number, name: string) => [`${value} incident${value !== 1 ? "s" : ""}`, name]}
                   />
                   <Legend
                     iconType="circle"
                     iconSize={7}
-                    wrapperStyle={{ fontSize: 10, color: "rgba(255,255,255,0.5)", paddingTop: 4 }}
+                    wrapperStyle={{ fontSize: 10, color: "var(--text-secondary)", paddingTop: 4 }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -377,18 +380,18 @@ function IncidentsPageContent() {
           )}
         </div>
 
-        {/* 4 — Blocked Incidents */}
+        {/* 4 — Incidents Awaiting Action */}
         <div
           className="rounded-2xl p-5 flex flex-col justify-between"
           style={{
             minHeight: 180,
             background: blockedCount > 0
               ? "linear-gradient(135deg, rgba(96,165,250,0.12) 0%, rgba(96,165,250,0.05) 100%)"
-              : "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
-            border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.25)" : "1px solid rgba(255,255,255,0.08)",
+              : "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
+            border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.25)" : "1px solid var(--border-subtle)",
             boxShadow: blockedCount > 0
-              ? "0 4px 24px rgba(96,165,250,0.1), inset 0 1px 0 rgba(255,255,255,0.06)"
-              : "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06)",
+              ? "0 4px 24px rgba(96,165,250,0.1), inset 0 1px 0 var(--border-row)"
+              : "0 4px 24px rgba(0,0,0,0.2), inset 0 1px 0 var(--border-row)",
             backdropFilter: "blur(20px)",
           }}
         >
@@ -396,19 +399,19 @@ function IncidentsPageContent() {
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
               style={{
-                background: blockedCount > 0 ? "rgba(96,165,250,0.2)" : "rgba(255,255,255,0.06)",
-                border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.35)" : "1px solid rgba(255,255,255,0.12)",
+                background: blockedCount > 0 ? "rgba(96,165,250,0.2)" : "var(--border-row)",
+                border: blockedCount > 0 ? "1px solid rgba(96,165,250,0.35)" : "1px solid var(--border-strong)",
               }}
             >
-              <PauseCircle className="h-4 w-4" style={{ color: blockedCount > 0 ? "#60a5fa" : "rgba(255,255,255,0.4)" }} />
+              <PauseCircle className="h-4 w-4" style={{ color: blockedCount > 0 ? "#60a5fa" : "var(--text-muted)" }} />
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: blockedCount > 0 ? "#60a5fa" : "rgba(255,255,255,0.4)" }}>
-              Blocked Incidents
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: blockedCount > 0 ? "#60a5fa" : "var(--text-muted)" }}>
+              Incidents Awaiting Action
             </p>
           </div>
           <div>
             <p className="text-5xl font-bold text-white leading-none mt-4">{blockedCount}</p>
-            <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.35)" }}>Awaiting action / 3rd party</p>
+            <p className="text-xs mt-2" style={{ color: "var(--text-ultra-faint)" }}>Awaiting action / 3rd party</p>
           </div>
           {/* Breakdown by blocked type */}
           <div className="flex flex-col gap-1 mt-3">
@@ -417,7 +420,7 @@ function IncidentsPageContent() {
               if (c === 0) return null;
               return (
                 <div key={s} className="flex items-center justify-between">
-                  <span className="text-xs truncate" style={{ color: "rgba(255,255,255,0.4)", maxWidth: "75%" }}>{s}</span>
+                  <span className="text-xs truncate" style={{ color: "var(--text-muted)", maxWidth: "75%" }}>{s}</span>
                   <span className="text-xs font-bold" style={{ color: "#60a5fa" }}>{c}</span>
                 </div>
               );
@@ -433,7 +436,7 @@ function IncidentsPageContent() {
         <div className="lg:col-span-2 flex flex-col gap-3 sticky top-20">
           <div className="flex flex-col rounded-2xl" style={{ ...glassPanel, overflow: "hidden", height: "calc(100vh - 110px)" }}>
             {/* Search header */}
-            <div className="p-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+            <div className="p-4" style={{ borderBottom: "1px solid var(--border-divider)" }}>
               <div className="flex items-center gap-2 mb-3">
                 <div
                   className="w-6 h-6 rounded-lg flex items-center justify-center"
@@ -444,7 +447,7 @@ function IncidentsPageContent() {
                 <h2 className="text-sm font-semibold text-white">Impacted Applications</h2>
               </div>
               <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.3)" }} />
+                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5" style={{ color: "var(--text-faint)" }} />
                 <input
                   type="text"
                   placeholder="Search applications..."
@@ -452,8 +455,8 @@ function IncidentsPageContent() {
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl text-white placeholder:text-gray-600"
                   style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    background: "var(--border-row)",
+                    border: "1px solid var(--border-medium)",
                   }}
                 />
               </div>
@@ -465,7 +468,7 @@ function IncidentsPageContent() {
                       className="w-2 h-2 rounded-full"
                       style={{ background: ragDotStyle[rag].bg, boxShadow: ragDotStyle[rag].glow }}
                     />
-                    <span className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>{ragLabel[rag]}</span>
+                    <span className="text-xs" style={{ color: "var(--text-ultra-faint)" }}>{ragLabel[rag]}</span>
                   </div>
                 ))}
               </div>
@@ -474,11 +477,11 @@ function IncidentsPageContent() {
             {/* App list — fixed height with own scrollbar */}
             <div className="custom-scrollbar" style={{ overflowY: "scroll", height: "420px" }}>
               {appsLoading ? (
-                <div className="flex items-center justify-center h-32 text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                <div className="flex items-center justify-center h-32 text-sm" style={{ color: "var(--text-faint)" }}>
                   Loading...
                 </div>
               ) : sortedApps.length === 0 ? (
-                <div className="flex items-center justify-center h-32 text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                <div className="flex items-center justify-center h-32 text-sm" style={{ color: "var(--text-faint)" }}>
                   No applications found
                 </div>
               ) : (
@@ -510,12 +513,12 @@ function IncidentsPageContent() {
                         {(app.open_incidents ?? 0) > 0 && (
                           <span
                             className="text-xs rounded-full px-2 py-0.5"
-                            style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)" }}
+                            style={{ background: "var(--border-subtle)", border: "1px solid var(--border-strong)", color: "var(--text-secondary)" }}
                           >
                             {app.open_incidents}
                           </span>
                         )}
-                        <ChevronRight className="h-3.5 w-3.5" style={{ color: "rgba(255,255,255,0.3)" }} />
+                        <ChevronRight className="h-3.5 w-3.5" style={{ color: "var(--text-faint)" }} />
                       </div>
                     </button>
                   );
@@ -525,8 +528,8 @@ function IncidentsPageContent() {
 
             {/* Mini bar chart */}
             {selectedAppId && Object.keys(statusCounts).length > 0 && (
-              <div className="p-4" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-                <p className="text-xs font-semibold mb-2 uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.35)" }}>
+              <div className="p-4" style={{ borderTop: "1px solid var(--border-divider)" }}>
+                <p className="text-xs font-semibold mb-2 uppercase tracking-wider" style={{ color: "var(--text-ultra-faint)" }}>
                   Incidents by Status
                 </p>
                 <div className="space-y-1.5">
@@ -538,14 +541,14 @@ function IncidentsPageContent() {
                       const pct = (count / max) * 100;
                       return (
                         <div key={status} className="flex items-center gap-2">
-                          <span className="text-xs w-28 truncate" style={{ color: "rgba(255,255,255,0.4)" }}>{status}</span>
-                          <div className="flex-1 rounded-full h-1.5" style={{ background: "rgba(255,255,255,0.06)" }}>
+                          <span className="text-xs w-28 truncate" style={{ color: "var(--text-muted)" }}>{status}</span>
+                          <div className="flex-1 rounded-full h-1.5" style={{ background: "var(--border-row)" }}>
                             <div
                               className="h-1.5 rounded-full"
                               style={{ width: `${pct}%`, background: "linear-gradient(90deg, #7c3aed, #a78bfa)" }}
                             />
                           </div>
-                          <span className="text-xs font-semibold w-4 text-right" style={{ color: "rgba(255,255,255,0.6)" }}>{count}</span>
+                          <span className="text-xs font-semibold w-4 text-right" style={{ color: "var(--text-secondary)" }}>{count}</span>
                         </div>
                       );
                     })}
@@ -560,19 +563,19 @@ function IncidentsPageContent() {
           {/* Incident list for selected app */}
           {selectedAppId && (
             <div className="rounded-2xl overflow-hidden" style={glassPanel}>
-              <div className="px-4 py-3" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+              <div className="px-4 py-3" style={{ borderBottom: "1px solid var(--border-divider)" }}>
                 <h2 className="text-sm font-semibold text-white">
                   {applications.find((a: Application) => a.id === selectedAppId)?.name ?? "Application"}{" "}
-                  <span style={{ color: "rgba(255,255,255,0.35)" }}>— Incidents</span>
+                  <span style={{ color: "var(--text-ultra-faint)" }}>— Incidents</span>
                 </h2>
               </div>
               <div className="overflow-x-auto overflow-y-auto custom-scrollbar max-h-[420px]">
                 {incLoading ? (
-                  <div className="flex items-center justify-center h-24 text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  <div className="flex items-center justify-center h-24 text-sm" style={{ color: "var(--text-faint)" }}>
                     Loading incidents...
                   </div>
                 ) : sortedAppIncidents.length === 0 ? (
-                  <div className="flex items-center justify-center h-24 text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  <div className="flex items-center justify-center h-24 text-sm" style={{ color: "var(--text-faint)" }}>
                     No incidents for this application
                   </div>
                 ) : (
@@ -607,14 +610,14 @@ function IncidentsPageContent() {
                                 {inc.priority}
                               </span>
                             </td>
-                            <td className="px-3 py-2.5 text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
+                            <td className="px-3 py-2.5 text-sm" style={{ color: "var(--text-secondary)" }}>
                               {inc.resolution_time_hours != null ? `${inc.resolution_time_hours}h` : "—"}
                             </td>
-                            <td className="px-3 py-2.5 text-sm max-w-[180px] truncate" style={{ color: "rgba(255,255,255,0.6)" }}>
+                            <td className="px-3 py-2.5 text-sm max-w-[180px] truncate" style={{ color: "var(--text-secondary)" }}>
                               {inc.description}
                             </td>
                             <td className="px-4 py-2.5">
-                              <span className="text-xs font-medium" style={{ color: statusColor[inc.status] ?? "rgba(255,255,255,0.5)" }}>
+                              <span className="text-xs font-medium" style={{ color: statusColor[inc.status] ?? "var(--text-secondary)" }}>
                                 {inc.status}
                               </span>
                             </td>
@@ -633,15 +636,15 @@ function IncidentsPageContent() {
             <div className="flex-1 rounded-2xl overflow-hidden" style={glassPanel}>
               <div
                 className="px-5 py-4 flex items-center justify-between"
-                style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}
+                style={{ borderBottom: "1px solid var(--border-divider)" }}
               >
                 <h2 className="text-sm font-semibold text-white">Incident Details</h2>
                 <span
                   className="text-xs px-2.5 py-1 rounded-full font-bold"
                   style={{
-                    background: priorityStyle[incidentDetail.priority]?.bg ?? "rgba(255,255,255,0.06)",
-                    border: `1px solid ${priorityStyle[incidentDetail.priority]?.border ?? "rgba(255,255,255,0.15)"}`,
-                    color: priorityStyle[incidentDetail.priority]?.color ?? "rgba(255,255,255,0.5)",
+                    background: priorityStyle[incidentDetail.priority]?.bg ?? "var(--border-row)",
+                    border: `1px solid ${priorityStyle[incidentDetail.priority]?.border ?? "var(--border-strong)"}`,
+                    color: priorityStyle[incidentDetail.priority]?.color ?? "var(--text-secondary)",
                   }}
                 >
                   {incidentDetail.priority}
@@ -676,7 +679,7 @@ function IncidentsPageContent() {
                 <DetailRow
                   label="Status"
                   value={
-                    <span style={{ color: statusColor[incidentDetail.status] ?? "rgba(255,255,255,0.6)" }}>
+                    <span style={{ color: statusColor[incidentDetail.status] ?? "var(--text-secondary)" }}>
                       {incidentDetail.status}
                     </span>
                   }
@@ -715,8 +718,8 @@ function IncidentsPageContent() {
             !selectedAppId && (
               <div className="flex-1 flex items-center justify-center rounded-2xl" style={{ ...glassPanel, minHeight: 200 }}>
                 <div className="text-center">
-                  <AlertTriangle className="h-10 w-10 mx-auto mb-3 opacity-20" style={{ color: "rgba(255,255,255,0.4)" }} />
-                  <p className="text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                  <AlertTriangle className="h-10 w-10 mx-auto mb-3 opacity-20" style={{ color: "var(--text-muted)" }} />
+                  <p className="text-sm" style={{ color: "var(--text-faint)" }}>
                     Select an application to view incidents
                   </p>
                 </div>
@@ -744,13 +747,13 @@ function DetailRow({
     <div className={fullWidth ? "col-span-full" : ""}>
       <p
         className="text-xs font-semibold uppercase tracking-wider mb-1"
-        style={{ color: "rgba(255,255,255,0.3)" }}
+        style={{ color: "var(--text-faint)" }}
       >
         {label}
       </p>
       <p
         className={`text-sm text-white ${multiline ? "whitespace-pre-line" : ""}`}
-        style={{ color: "rgba(255,255,255,0.75)" }}
+        style={{ color: "var(--text-secondary)" }}
       >
         {value || "—"}
       </p>
@@ -761,7 +764,7 @@ function DetailRow({
 export default function IncidentsPage() {
   return (
     <Suspense fallback={
-      <div className="flex items-center justify-center h-64 text-sm" style={{ color: "rgba(255,255,255,0.4)" }}>
+      <div className="flex items-center justify-center h-64 text-sm" style={{ color: "var(--text-muted)" }}>
         Loading...
       </div>
     }>

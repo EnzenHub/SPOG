@@ -19,7 +19,7 @@ const priorityStyle: Record<string, { bg: string; border: string; color: string 
   P1: { bg: "rgba(239,68,68,0.12)", border: "rgba(239,68,68,0.35)", color: "#f87171" },
   P2: { bg: "rgba(245,158,11,0.12)", border: "rgba(245,158,11,0.35)", color: "#fbbf24" },
   P3: { bg: "rgba(59,130,246,0.12)", border: "rgba(59,130,246,0.35)", color: "#60a5fa" },
-  P4: { bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.5)" },
+  P4: { bg: "var(--border-row)", border: "var(--border-strong)", color: "var(--text-secondary)" },
 };
 
 const statusColor: Record<string, string> = {
@@ -31,7 +31,7 @@ const statusColor: Record<string, string> = {
   "Awaiting Change": "#60a5fa",
   "3rd Party": "#c084fc",
   Resolved: "#4ade80",
-  Closed: "rgba(255,255,255,0.35)",
+  Closed: "var(--text-ultra-faint)",
 };
 
 export function IncidentTable({
@@ -52,16 +52,16 @@ export function IncidentTable({
     <div
       className="rounded-2xl overflow-hidden"
       style={{
-        background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)",
+        background: "linear-gradient(135deg, var(--surface-1) 0%, var(--surface-2) 100%)",
         backdropFilter: "blur(24px)",
-        border: "1px solid rgba(255,255,255,0.08)",
-        boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08)",
+        border: "1px solid var(--border-subtle)",
+        boxShadow: "0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 var(--border-subtle)",
       }}
     >
       {/* Header */}
       <div
         className="flex items-center justify-between px-5 py-4"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}
+        style={{ borderBottom: "1px solid var(--border-divider)" }}
       >
         <h3 className="text-sm font-semibold text-white">{title}</h3>
         <Link
@@ -88,7 +88,7 @@ export function IncidentTable({
           <tbody>
             {incidents.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-10 text-center text-sm" style={{ color: "rgba(255,255,255,0.3)" }}>
+                <td colSpan={5} className="py-10 text-center text-sm" style={{ color: "var(--text-faint)" }}>
                   No active incidents
                 </td>
               </tr>
@@ -123,15 +123,15 @@ export function IncidentTable({
                         {incident.priority}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-sm max-w-[120px] truncate" style={{ color: "rgba(255,255,255,0.6)" }}>
+                    <td className="px-3 py-3 text-sm max-w-[120px] truncate" style={{ color: "var(--text-secondary)" }}>
                       {incident.application_name ?? incident.application_id}
                     </td>
                     <td className="px-3 py-3">
-                      <span className="text-xs font-medium" style={{ color: statusColor[incident.status] ?? "rgba(255,255,255,0.5)" }}>
+                      <span className="text-xs font-medium" style={{ color: statusColor[incident.status] ?? "var(--text-secondary)" }}>
                         {incident.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+                    <td className="px-5 py-3 text-xs" style={{ color: "var(--text-ultra-faint)" }}>
                       {formatDate(incident.raised_date)}
                     </td>
                   </tr>
